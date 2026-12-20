@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Happy Birthday</title>
+    <!-- Fonts & Canvas Confetti Library -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c20, #2b1055, #4b1248);
+            color: #ffffff;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 800px;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .hidden {
+            display: none !important;
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        .card {
+            text-align: center;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            padding: 40px 25px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .tagline {
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #ff758c;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #ff758c, #ff7eb3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.sub-text {
+            font-size: 1rem;
+            color: #dcdcdc;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .time-box {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 15px;
+            border-radius: 16px;
+            min-width: 75px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .time-box span {
+            display: block;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #ff7eb3;
+        }
+
+        .time-box label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #aaa;
+            letter-spacing: 1px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff758c, #ff7eb3);
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(255, 117, 140, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 28px rgba(255, 117, 140, 0.6);
+        }
+
+        .celebration-header h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.8rem;
+            color: #ff7eb3;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 126, 179, 0.5);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+            width: 100%;
+        }
+
+        .polaroid {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 12px 20px 12px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            transform: rotate(calc(-3deg + 6deg * var(--rand)));
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+
+        .polaroid:hover {
+            transform: scale(1.05) rotate(0deg);
+            z-index: 10;
+            box-shadow: 0 15px 35px rgba(255, 117, 140, 0.5);
+        }
+
+        .polaroid img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #222;
+        }
+
+        .polaroid .caption {
+            font-family: 'Dancing Script', cursive;
+            color: #222;
+            font-size: 1.3rem;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .love-letter {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            border-radius: 16px;
+            border-left: 4px solid #ff758c;
+            text-align: left;
+            margin-top: 20px;
+            line-height: 1.7;
+            font-weight: 300;
+            color: #eee;
+        }
+
+        .love-letter h3 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: #ff7eb3;
+            margin-bottom: 10px;
+        }
+
+        .heart {
+            position: fixed;
+            bottom: -50px;
+            color: rgba(255, 117, 140, 0.5);
+            animation: floatUp 6s linear infinite;
+            z-index: 1;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-105vh) scale(1.2) rotate(360deg); opacity: 0; }
+        }
+
+
+        .firework {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            animation: fireworkBurst 90ms ease-out forwards;
+        }
+
+        @keyframes fireworkBurst {
+            0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page" id="countdownPage">
+        <div class="card">
+            <div class="tagline">Counting Down The Moments</div>
+            <h1> ✨ Advance Happy Birthday ✨</h1>
+            <p class="sub-text">Because a single day isn't enough to celebrate how amazing you are.</p>
+
+            <div class="countdown">
+                <div class="time-box"><span id="days">00</span><label>Days</label></div>
+                <div class="time-box"><span id="hours">00</span><label>Hours</label></div>
+                <div class="time-box"><span id="minutes">00</span><label>Mins</label></div>
+                <div class="time-box"><span id="seconds">00</span><label>Secs</label></div>
+            </div>
+
+            <button class="btn" onclick="goToCelebration()">Unwrap UR Celebration 🎉</button>
+        </div>
+    </div>
+
+    <div class="page hidden" id="celebrationPage">
+        <div class="card">
+            <div class="celebration-header">
+                <h2> Wish u Very Happy Birthday , ✨💕sipi💕✨</h2>
+                <p class="sub-text">Here's a little walk down memory lane before the big day arrives...</p>
+            </div>
+
+            <div class="gallery-grid">
+                <div class="polaroid" style="--rand: 0.5;">
+                    <img src="photo_1.jpeg" alt="Memory 1" onerror="this.src='https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=500'">
+                    <div class="caption">🌟 Our Favorite Day 🌟</div>
+                </div>
+
+                <div class="polaroid" style="--rand: -0.8;">
+                    <img src="photo_2.jpeg" alt="Memory 2" onerror="this.src='https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=500'">
+                    <div class="caption">✨ That Beautiful Smile ✨</div>
+                </div>
+
+                <div class="polaroid" style="--rand: 0.7;">
+                    <img src="photo_3.jpeg" alt="Memory 3" onerror="this.src='https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=500'">
+                    <div class="caption">Just 2 of us❤️</div>
+                </div>
+            </div>
+             <div class="gallery-grid">
+                <div class="polaroid" style="--rand: 0.5;">
+                    <img src="photo_4.jpeg" alt="Memory 1" onerror="this.src='https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=500'">
+                    <div class="caption">🌟 Always U🌟</div>
+                </div>
+
+                <div class="polaroid" style="--rand: -0.8;">
+                    <img src="photo_5.jpeg" alt="Memory 2" onerror="this.src='https://images.unsplash.com/photo-1522673607200-164d1b6ce486?w=500'">
+                    <div class="caption">Pure Happiness ✨</div>
+                </div>
+
+                <div class="polaroid" style="--rand: 0.7;">
+                    <img src="photo_6.jpeg" alt="Memory 3" onerror="this.src='https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=500'">
+                    <div class="caption">That one soul❤️</div>
+                </div>
+            </div>
+
+            <div class="love-letter">
+                <h3>To the most amazing girl of my Life...</h3>
+                <p>
+                    I couldn't wait until your actual birthday to start celebrating you. You bring endless joy, laughter, and light into my world every single day. Here's to making even more beautiful memories together this year!
+                </p>
+            </div>
+
+            <br>
+            <button class="btn" onclick="fireConfetti()">Burst More Confetti 🎊</button>
+            <button class="btn" onclick="fireWorks()" style="margin-left: 10px;">Fire Works 🎆</button>
+        </div>
+    </div>
+
+    <script>
+        const birthdayDate = new Date(new Date().getFullYear(), 12, 21, 0, 0, 0).getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const difference = birthdayDate - now;
+
+            if (difference > 0) {
+                const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+                document.getElementById('days').innerText = days < 10 ? '0' + days : days;
+                document.getElementById('hours').innerText = hours < 10 ? '0' + hours : hours;
+                document.getElementById('minutes').innerText = minutes < 10 ? '0' + minutes : minutes;
+                document.getElementById('seconds').innerText = seconds < 10 ? '0' + seconds : seconds;
+            }
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        function goToCelebration() {
+            document.getElementById('countdownPage').classList.add('hidden');
+            document.getElementById('celebrationPage').classList.remove('hidden');
+            fireConfetti();
+            fireWorks();
+        }
+
+        function fireConfetti() {
+            confetti({
+                particleCount: 120,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        }
+
+        function fireWorks() {
+            const colors = ['#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0', '#f72585', '#ffffff'];
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * (window.innerHeight * 0.6);
+
+                    confetti({
+                        particleCount: 90,
+                        spread: 360,
+                        startVelocity: 45,
+                        origin: { x: x / window.innerWidth, y: y / window.innerHeight },
+                        colors: colors
+                    });
+                }, i * 180);
+            }
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = Math.random() * 15 + 15 + 'px';
+            heart.style.animationDuration = Math.random() * 3 + 4 + 's';
+            document.body.appendChild(heart);
+
+            setTimeout(() => { heart.remove(); }, 6000);
+        }
+        setInterval(createHeart, 400);
+    </script>
+</body>
+</html>
